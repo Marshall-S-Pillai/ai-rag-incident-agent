@@ -11,6 +11,7 @@ RAG-based agent that uses KEDB (Knowledge Error Database) articles and LLM integ
 - FastAPI REST API
 - Dockerized and Helm-ready for Kubernetes
 - Uses sentence-transformers for embeddings (local) + OpenAI for generation
+- **Supports documents**: Drop PDF, DOCX, Markdown, or TXT files into `knowledge_base/docs/`
 
 ## Project Structure
 
@@ -20,7 +21,8 @@ ai-rag-incident-agent/
 │   ├── main.py          # FastAPI application
 │   └── rag.py           # RAG agent logic
 ├── knowledge_base/
-│   └── kedb_articles.json  # Sample KEDB articles
+│   ├── kedb_articles.json  # Sample KEDB articles
+│   └── docs/               # Drop your PDF/DOCX/MD/TXT documents here
 ├── helm/
 │   └── ai-rag-incident-agent/  # Helm chart
 ├── Dockerfile
@@ -198,7 +200,40 @@ helm uninstall rag-incident
 
 ## Extending the Knowledge Base
 
-Add more articles to `knowledge_base/kedb_articles.json` following the same schema. Restart the application to rebuild the vector store.
+You can extend the knowledge base in two ways:
+
+### 1. Structured JSON Articles (existing)
+Add more articles to `knowledge_base/kedb_articles.json` following the same schema.
+
+### 2. Documents Folder (new)
+Drop real documents into `knowledge_base/docs/`. Supported formats:
+
+| Format | Extension | Notes |
+|--------|-----------|-------|
+| PDF | `.pdf` | Text is extracted automatically |
+| Word | `.docx` | Text is extracted |
+| Markdown | `.md` | Direct load |
+| Plain text | `.txt` | Direct load |
+
+**How to use:**
+1. Place your KEDB documents (PDF runbooks, DOCX post-mortems, Markdown notes, etc.) into `knowledge_base/docs/`
+2. Restart the application
+3. The agent will automatically load, chunk, and embed them alongside the JSON articles
+
+Example:
+```bash
+# Add your own documents
+cp /path/to/runbook.pdf knowledge_base/docs/
+cp /path/to/postmortem.docx knowledge_base/docs/
+cp /path/to/notes.md knowledge_base/docs/
+
+# Restart
+uvicorn app.main:app --reload
+```
+
+A sample Markdown file is already included at `knowledge_base/docs/sample_kedb_note.md`.
+
+**Note:** Long documents are automatically split into chunks for better retrieval.
 
 ## Architecture
 
@@ -209,7 +244,7 @@ Incident Description
         ↓
    Similarity Search (ChromaDB)
         ↓
-   Top-K KEDB Articles
+   Top-K results (JSON articles + document chunks)
         ↓
    LLM (OpenAI) + Context
         ↓
