@@ -1,0 +1,67 @@
+{
+  "articles": [
+    {
+      "id": "KEDB-001",
+      "title": "High CPU Usage on Application Servers",
+      "category": "Performance",
+      "symptoms": ["High CPU alerts from Dynatrace", "Slow response times", "ServiceNow incident: Application slowness"],
+      "root_cause": "Memory leak in Java application causing excessive garbage collection cycles. Unbounded thread pool in connection manager.",
+      "resolution": "1. Restart the affected pods/services. 2. Increase JVM heap size temporarily. 3. Deploy fix for memory leak in next release. 4. Add resource limits and HPA based on CPU.",
+      "tags": ["dynatrace", "cpu", "java", "memory-leak", "servicenow"]
+    },
+    {
+      "id": "KEDB-002",
+      "title": "Database Connection Pool Exhaustion",
+      "category": "Database",
+      "symptoms": ["Connection timeout errors", "RDS high connection count", "Application errors: Cannot get JDBC connection"],
+      "root_cause": "Connection leak in application code. Connections not being closed properly in exception paths. Insufficient max connections configured.",
+      "resolution": "1. Kill idle connections on database. 2. Increase max_connections temporarily. 3. Fix connection leak in code. 4. Implement connection pool monitoring and alerts.",
+      "tags": ["rds", "database", "connection-pool", "timeout"]
+    },
+    {
+      "id": "KEDB-003",
+      "title": "Kubernetes Pod CrashLoopBackOff",
+      "category": "Infrastructure",
+      "symptoms": ["Pod status CrashLoopBackOff", "Repeated restarts", "Dynatrace synthetic failures", "ServiceNow: Service unavailable"],
+      "root_cause": "Application failing health checks due to missing environment variables or secrets. Insufficient memory limits causing OOMKilled.",
+      "resolution": "1. Check pod logs: kubectl logs <pod>. 2. Verify ConfigMap and Secrets are mounted correctly. 3. Increase memory limits. 4. Fix readiness/liveness probe configuration.",
+      "tags": ["kubernetes", "crashloop", "oomkilled", "healthcheck"]
+    },
+    {
+      "id": "KEDB-004",
+      "title": "SSL Certificate Expiration",
+      "category": "Security",
+      "symptoms": ["SSL handshake failures", "Certificate expired alerts", "ServiceNow: HTTPS endpoints failing"],
+      "root_cause": "SSL/TLS certificates expired on MuleSoft, Tomcat, or AKS ingress. Auto-renewal failed.",
+      "resolution": "1. Renew certificates using cert-manager or AWS ACM. 2. Update ingress/load balancer. 3. Verify certificate chain. 4. Set up monitoring for certificate expiry (30 days warning).",
+      "tags": ["ssl", "tls", "certificate", "mulesoft", "aks"]
+    },
+    {
+      "id": "KEDB-005",
+      "title": "Disk Space Full on Nodes",
+      "category": "Infrastructure",
+      "symptoms": ["Disk usage >90% alerts", "Pod eviction", "Image pull failures", "Dynatrace host monitoring alerts"],
+      "root_cause": "Container logs not rotated. Unused Docker images and volumes accumulating. Log retention too high.",
+      "resolution": "1. Clean unused images: docker system prune. 2. Configure log rotation. 3. Increase disk size or add nodes. 4. Set up disk usage alerts and automated cleanup CronJobs.",
+      "tags": ["disk", "storage", "logs", "kubernetes", "dynatrace"]
+    },
+    {
+      "id": "KEDB-006",
+      "title": "API Gateway Timeout / 5xx Errors",
+      "category": "Application",
+      "symptoms": ["AWS API Gateway 5xx errors", "High latency", "ServiceNow: API failures", "Dynatrace traces showing timeouts"],
+      "root_cause": "Backend service timeout. Lambda cold starts or insufficient provisioned concurrency. Downstream dependency failure.",
+      "resolution": "1. Check CloudWatch logs for Lambda/API Gateway. 2. Increase timeout settings. 3. Enable provisioned concurrency for Lambda. 4. Implement circuit breaker and retry logic.",
+      "tags": ["api-gateway", "lambda", "timeout", "aws", "5xx"]
+    },
+    {
+      "id": "KEDB-007",
+      "title": "Recurring Memory Pressure Alerts",
+      "category": "Performance",
+      "symptoms": ["Dynatrace memory alerts", "Frequent pod restarts", "High memory utilization"],
+      "root_cause": "Application caching too aggressively without eviction policy. Memory leaks in third-party libraries.",
+      "resolution": "1. Analyze heap dump. 2. Configure proper cache size limits. 3. Update libraries with known memory issues. 4. Set memory requests/limits appropriately and enable HPA.",
+      "tags": ["memory", "dynatrace", "cache", "leak"]
+    }
+  ]
+}
